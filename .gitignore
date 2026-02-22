@@ -1,0 +1,5 @@
+.DS_Store
+.env
+workspace/
+node_modules/
+*.log

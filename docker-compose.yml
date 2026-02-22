@@ -1,0 +1,49 @@
+# ─────────────────────────────────────────────────────────────
+#  Kali Linux Docker Compose
+#  Uses the official kalilinux/kali-rolling image directly.
+#  No build step needed — just: ./kali.sh pull && ./kali.sh start
+# ─────────────────────────────────────────────────────────────
+
+services:
+  kali:
+    image: kalilinux/kali-rolling      # official, always latest Kali
+    container_name: kali-linux
+    hostname: kali
+    restart: unless-stopped
+
+    # Interactive shell support
+    stdin_open: true
+    tty: true
+
+    # ── Network ─────────────────────────────────────────────
+    # host mode: lets nmap/wireshark see your real interfaces
+    network_mode: host
+
+    # ── Environment ─────────────────────────────────────────
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - TERM=xterm-256color
+      - LANG=en_US.UTF-8
+
+    # ── Volumes ──────────────────────────────────────────────
+    volumes:
+      # Your files/scripts on host — persists always
+      - ${WORKSPACE:-./workspace}:/workspace
+      # Persists /root (installed tools, configs, history, apt cache)
+      - kali-root:/root
+      # X11 socket for GUI apps (comment out if not needed)
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+
+    # ── Capabilities ────────────────────────────────────────
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_PTRACE
+
+    # ── Default shell ────────────────────────────────────────
+    command: /bin/bash
+
+# ── Named volumes ────────────────────────────────────────────
+volumes:
+  kali-root:
+    name: kali-root     # persists /root across container restarts
